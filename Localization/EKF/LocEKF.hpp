@@ -166,11 +166,14 @@ private:
             next[1] += (vx * s + vy * c) * dt;
             next[2] += wz * dt;
 
+            // 弧度制theta对角度制的导数 pi/180,作为求雅可比矩阵时链式法则中的偏导因子。
+            constexpr float kDThetaDYawDeg = DEG2RAD(1.0f);
+
             // F 是状态转移对状态的雅可比矩阵，只对 yaw / yaw_offset 引起的位置变化做线性化。
             MatS F  = MatS::identity();
-            F[0][2] = (-vx * s - vy * c) * dt;
+            F[0][2] = (-vx * s - vy * c) * dt * kDThetaDYawDeg;
             F[0][3] = F[0][2];
-            F[1][2] = (vx * c - vy * s) * dt;
+            F[1][2] = (vx * c - vy * s) * dt * kDThetaDYawDeg;
             F[1][3] = F[1][2];
 
             predict(next, F);
@@ -379,7 +382,8 @@ public:
             const auto [replay_ticks, vel, yaw] = input;
             (void)replay_ticks;
             pos_ekf_.odomUpdate(vel, dt());
-            pos_ekf_.gyroUpdate(yaw);
+            if (gyro_enabled_)
+                pos_ekf_.gyroUpdate(yaw);
             x = pos_ekf_.state();
             P = pos_ekf_.covariance();
         }
