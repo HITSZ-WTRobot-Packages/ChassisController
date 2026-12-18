@@ -382,7 +382,8 @@ public:
             const auto [replay_ticks, vel, yaw] = input;
             (void)replay_ticks;
             pos_ekf_.odomUpdate(vel, dt());
-            pos_ekf_.gyroUpdate(yaw);
+            if (gyro_enabled_)
+                pos_ekf_.gyroUpdate(yaw);
             x = pos_ekf_.state();
             P = pos_ekf_.covariance();
         }
